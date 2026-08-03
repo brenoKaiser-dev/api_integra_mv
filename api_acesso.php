@@ -20,7 +20,12 @@ if (!isset($dados['usuario'], $dados['atendimento'], $dados['prestador'])) {
     exit;
 }
 
+if (isset($dados['usuario']) && is_string($dados['usuario'])) {
+    $dados['usuario'] = strtoupper($dados['usuario']);
+}
+
 $token = criptografar($dados);
-$url = "localhost/prd/prd/index.php?token=" . urlencode($token);
+$url = "localhost/prd/easy_return/index.php?token=" . urlencode($token);
 
 echo json_encode(["url" => $url]);
+?>
