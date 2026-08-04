@@ -1,0 +1,218 @@
+# API de Geração de Token Criptografado
+
+## Descrição
+
+Esta API recebe uma requisição HTTP contendo informações de um usuário, valida os dados recebidos, criptografa as informações utilizando **AES-256-CBC** e retorna uma URL contendo um token criptografado.
+
+O objetivo é permitir o compartilhamento seguro dos dados entre aplicações sem expor informações sensíveis na URL.
+
+---
+
+## Tecnologias
+
+* PHP 8+
+* OpenSSL
+* JSON
+* Composer
+* vlucas/phpdotenv
+
+---
+
+## Estrutura do Projeto
+
+```text
+projeto/
+│
+├── .env
+├── .env.example
+├── composer.json
+├── vendor/
+├── index.php
+└── README.md
+```
+
+---
+
+## Instalação
+
+### 1. Clonar o projeto
+
+```bash
+git clone <repositorio>
+```
+
+### 2. Acessar o diretório
+
+```bash
+cd projeto
+```
+
+### 3. Instalar as dependências
+
+```bash
+composer install
+```
+
+---
+
+## Configuração
+
+Crie um arquivo **.env** na raiz do projeto.
+
+Exemplo:
+
+```env
+CHAVE_SECRETA=dBq/OH6qc9EQzv36FIB/BTqpwTLGugNEUjZNkbBOUgw=
+APP_URL=https://localhost/prd/easy_return
+```
+
+### Descrição das variáveis
+
+| Variável      | Descrição                                                 |
+| ------------- | --------------------------------------------------------- |
+| CHAVE_SECRETA | Chave utilizada para criptografia AES-256-CBC (Base64).   |
+| APP_URL       | URL base utilizada para montar o link retornado pela API. |
+
+---
+
+## Requisição
+
+### Endpoint
+
+```
+POST /
+```
+
+### Header
+
+```http
+Content-Type: application/json
+```
+
+### Body
+
+```json
+{
+    "usuario": "JOAO",
+    "atendimento": "123456",
+    "prestador": "98765"
+}
+```
+
+---
+
+## Validação
+
+Os seguintes campos são obrigatórios:
+
+* usuario
+* atendimento
+* prestador
+
+Caso algum esteja ausente, será retornado:
+
+```json
+{
+    "erro": "Campos obrigatórios ausentes."
+}
+```
+
+Status HTTP:
+
+```
+400 Bad Request
+```
+
+---
+
+## Resposta
+
+Exemplo de sucesso:
+
+```json
+{
+    "url":"https://localhost/prd/easy_return/index.php?token=eyJ..."
+}
+```
+
+Status HTTP:
+
+```
+200 OK
+```
+
+---
+
+## Fluxo da Aplicação
+
+1. Recebe uma requisição POST.
+2. Lê o JSON enviado.
+3. Valida os campos obrigatórios.
+4. Converte o usuário para letras maiúsculas.
+5. Gera um IV aleatório.
+6. Criptografa os dados utilizando AES-256-CBC.
+7. Codifica o resultado em Base64.
+8. Monta a URL contendo o token.
+9. Retorna a URL em formato JSON.
+
+---
+
+## Segurança
+
+A criptografia utiliza:
+
+* Algoritmo: AES-256-CBC
+* IV aleatório de 16 bytes
+* Dados serializados em JSON
+* Token codificado em Base64
+
+Recomendações:
+
+* Nunca versionar o arquivo `.env`.
+* Utilizar HTTPS em produção.
+* Armazenar a chave de criptografia apenas em variáveis de ambiente.
+* Considerar o uso de AES-256-GCM ou HMAC para autenticação do token.
+
+---
+
+## Exemplo de Consumo
+
+### cURL
+
+```bash
+curl -X POST http://localhost/api \
+-H "Content-Type: application/json" \
+-d '{
+    "usuario":"JOAO",
+    "atendimento":"123456",
+    "prestador":"98765"
+}'
+```
+
+---
+
+## Exemplo de Resposta
+
+```json
+{
+    "url":"https://localhost/prd/easy_return/index.php?token=Qm9..."
+}
+```
+
+---
+
+## Possíveis Melhorias
+
+* Expiração do token.
+* Assinatura digital (HMAC).
+* Criptografia autenticada (AES-256-GCM).
+* Registro de logs.
+* Tratamento detalhado de erros.
+* Testes automatizados.
+* Documentação OpenAPI (Swagger).
+
+---
+
+## Autor
+
+Desenvolvido para integração segura entre aplicações PHP utilizando criptografia simétrica e variáveis de ambiente.
